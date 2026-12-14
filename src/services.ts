@@ -52,6 +52,15 @@ export interface WorkspaceFiles {
 		/** Placement policy for missing checkouts. */
 		location: WorktreeLocation;
 	}) => Promise<void>;
+	/** Converge the shared exclude's wktree-excludes fence on paths, writing only on change. */
+	syncRepoExcludes: (options: {
+		/** Git boundary used to locate the repository's info/exclude. */
+		git: GitRunner;
+		/** Canonical root whose shared exclude is updated. */
+		root: string;
+		/** Effective patterns; an empty list removes the fence. */
+		paths: string[];
+	}) => Promise<void>;
 	/** Validate all destinations before replacing configured local assets. */
 	copy: (options: {
 		/** Operation-scoped Git boundary for tracked-path safety checks. */

@@ -14,6 +14,7 @@ export function createPolicyDeps(overrides: Partial<Deps> = {}): Deps {
 			normalizePath: unexpected,
 			exists: unexpected,
 			prepareParent: unexpected,
+			syncRepoExcludes: unexpected,
 			copy: unexpected,
 			writePostCreateScript: unexpected,
 		},

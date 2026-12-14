@@ -5,10 +5,11 @@ import {
 	UsageError,
 	WktreeError,
 } from "../errors.ts";
-import type { GitRunner, WorkspaceFiles } from "../services.ts";
+import type { Deps, GitRunner, WorkspaceFiles } from "../services.ts";
 import type { TreeComparison, Worktree, WorktreeTree } from "../domain/worktree.ts";
 import { buildWorktreeTree, worktreeCommit } from "../domain/worktree.ts";
 import { GitError } from "../git/error.ts";
+import type { TreesConfig } from "../domain/config.ts";
 import { listWorktrees } from "../git/worktrees.ts";
 // oxlint-disable-next-line import/no-nodejs-modules -- resolve cwd at the filesystem boundary
 import { resolve } from "node:path";
@@ -25,6 +26,24 @@ export async function readWorktreeTree(runner: GitRunner, cwd: string): Promise<
 	const { defaultBranch, comparisons } = await readDefaultComparisons(git, cwd, worktrees);
 	const ancestors = await readWorktreeAncestors(git, cwd, worktrees);
 	return buildWorktreeTree({ worktrees, ancestors, defaultBranch, comparisons });
+}
+
+/**
+ * Load a repository's effective configuration, then converge its shared Git exclude on the
+ * configured repo_git_excludes. Every command that resolves repository config goes through here.
+ */
+export async function readRepositoryConfig(
+	deps: Pick<Deps, "config" | "files" | "git">,
+	canonicalRoot: string,
+): Promise<TreesConfig> {
+	const config = deps.config.read(canonicalRoot);
+	const { repoGitExcludes } = deps.config.explain(config, canonicalRoot);
+	await deps.files.syncRepoExcludes({
+		git: deps.git,
+		paths: repoGitExcludes.value,
+		root: canonicalRoot,
+	});
+	return config;
 }
 
 export async function resolveCanonicalRoot(git: GitRunner, cwd: string): Promise<string> {

@@ -57,6 +57,8 @@ export interface ProjectConfig extends PolicyTables {
 	command: string | null;
 	/** Overrides inherited placement when specified. */
 	worktreeLocation?: WorktreeLocation;
+	/** Replaces the inherited local Git exclude patterns when specified. */
+	repoGitExcludes?: string[];
 	/** Overrides the inherited pre-remote hook when specified. */
 	preRemoteCheck?: string | null;
 	/** Default materialization mode for this project's copy entries. */
@@ -72,6 +74,8 @@ export interface PolicyRule extends PolicyTables {
 	command: string | null;
 	/** Overrides placement from earlier matching layers. */
 	worktreeLocation?: WorktreeLocation;
+	/** Replaces local Git exclude patterns from earlier matching layers. */
+	repoGitExcludes?: string[];
 	/** Pre-remote hook contributed by this rule, if any. */
 	preRemoteCheck?: string | null;
 }
@@ -87,6 +91,8 @@ export interface TreesConfig {
 	defaults: PolicyTables;
 	/** Global preference for newly created worktrees. */
 	worktreeLocation: WorktreeLocation;
+	/** Top-level local Git exclude patterns, when configured. */
+	repoGitExcludes?: string[];
 }
 
 export interface RepositoryOptions extends PolicyTables {
@@ -98,6 +104,8 @@ export interface RepositoryOptions extends PolicyTables {
 	preRemoteCheck?: string;
 	/** Placement override for new worktrees. */
 	worktreeLocation?: WorktreeLocation;
+	/** Replacement local Git exclude patterns. */
+	repoGitExcludes?: string[];
 	/** Default mode for copy entries supplied by this file. */
 	copyModeDefault?: CopyMode;
 	/** Replacement copy list; an empty list disables inherited copying. */
@@ -129,6 +137,13 @@ export interface ResolvedConfigString {
 	source: string | null;
 }
 
+export interface ResolvedConfigList {
+	/** Selected list; empty when no layer supplies one. */
+	value: string[];
+	/** Layer that supplied the list: top_level, rule:, project: or local:, else null. */
+	source: string | null;
+}
+
 export interface PolicyExplanation {
 	/** Matching repository-local file and its explicit settings, when present. */
 	local: RepositoryConfig | undefined;
@@ -155,6 +170,8 @@ export interface PolicyExplanation {
 	};
 	/** Effective pre-remote hook and its source. */
 	preRemoteCheck: ResolvedConfigString;
+	/** Effective patterns for the repository's local Git exclude fence, and their source. */
+	repoGitExcludes: ResolvedConfigList;
 }
 
 type FieldName = "command" | "preRemoteCheck";
@@ -248,6 +265,7 @@ export function explainPolicy(
 		matchedRules,
 		preRemoteCheck: resolvePreRemoteCheck(config, root, normalizePath),
 		project,
+		repoGitExcludes: resolveRepoGitExcludes({ config, globalProject, local, matchedRules }),
 		worktreeLocation: layers.worktreeLocation,
 	};
 }
@@ -292,6 +310,31 @@ function resolveEffectiveStringField(request: StringFieldRequest): ResolvedConfi
 		return { source: `project:${project.root}`, value: project[field] };
 	}
 	return resolveRuleField(config.rules, field, root);
+}
+
+/** The most specific layer that sets the list replaces every earlier one; lists never merge. */
+function resolveRepoGitExcludes(layers: {
+	config: TreesConfig;
+	matchedRules: PolicyRule[];
+	globalProject: ProjectConfig | undefined;
+	local: RepositoryConfig | undefined;
+}): ResolvedConfigList {
+	const { config, globalProject, local, matchedRules } = layers;
+	const candidates = [
+		{ source: "top_level", value: config.repoGitExcludes },
+		...matchedRules.map((rule) => ({
+			source: `rule:${rule.rootGlob}`,
+			value: rule.repoGitExcludes,
+		})),
+		{ source: `project:${globalProject?.root}`, value: globalProject?.repoGitExcludes },
+		{ source: `local:${local?.path}`, value: local?.options.repoGitExcludes },
+	];
+	const selected = candidates.findLast((candidate) => candidate.value !== undefined);
+	if (selected?.value === undefined) {
+		// oxlint-disable-next-line unicorn/no-null -- No layer supplied the list.
+		return { source: null, value: [] };
+	}
+	return { source: selected.source, value: selected.value };
 }
 
 function localForRoot(

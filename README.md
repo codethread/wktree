@@ -221,18 +221,18 @@ Repository-local config is read from `.wktree.toml` at the **canonical root** (t
 
 Resolution order:
 
-1. built-in defaults, global `[defaults]` and top-level `worktree_location`;
+1. built-in defaults, global `[defaults]` and top-level `worktree_location` and `repo_git_excludes`;
 2. matching `[[rule]]` entries in file order;
 3. exact global `[[project]]` entry for the canonical root;
 4. repository-local `.wktree.toml`.
 
-Later layers override earlier ones. Omitted local fields inherit the resolved global values. Nested `[finish]` fields merge individually, including explicit `false` values. A local `copy` list replaces the inherited list; `copy = []` disables inherited copying.
+Later layers override earlier ones. Omitted local fields inherit the resolved global values. Nested `[finish]` fields merge individually, including explicit `false` values. A local `copy` list replaces the inherited list; `copy = []` disables inherited copying. `repo_git_excludes` lists never merge either: the most specific layer that sets one replaces the inherited list.
 
-`wktree config explain --json` reports global `matched_rules` and `project`, the local file's path and explicit settings in `local_config` when present, effective `add`/`finish`/`worktree_location`, and effective name and copy settings in `setup`. Local command and hook sources use `local:<canonical-root>/wktree.toml`; inherited values retain their global sources. The text output also shows the local path and effective setup.
+`wktree config explain --json` reports global `matched_rules` and `project`, the local file's path and explicit settings in `local_config` when present, effective `add`/`finish`/`worktree_location`, `repo_git_excludes` with its `source` (`top_level`, `rule:<glob>`, `project:<root>`, `local:<path>`, or null when unset), and effective name and copy settings in `setup`. Local command and hook sources use `local:<canonical-root>/wktree.toml`; inherited values retain their global sources. The text output also shows the local path and effective setup.
 
 ### Repository-local configuration
 
-The local file accepts the same repository options as a global project entry: `name`, `command`, `pre_remote_check`, `worktree_location`, `copy_mode_default`, `copy`, `[add]` and `[finish]`. Every option is optional. Put the options directly in the file:
+The local file accepts the same repository options as a global project entry: `name`, `command`, `pre_remote_check`, `worktree_location`, `repo_git_excludes`, `copy_mode_default`, `copy`, `[add]` and `[finish]`. Every option is optional. Put the options directly in the file:
 
 ```toml
 command = "bun install"
@@ -288,6 +288,7 @@ Both artifacts are [JSON Schema Draft 4](https://taplo.tamasfe.dev/configuration
 
 ```toml
 worktree_location = "sibling" # "sibling" | "nested"; defaults to "sibling"
+repo_git_excludes = [".wip/"] # gitignore patterns synced into .git/info/exclude; defaults to []
 
 [defaults.add]
 policy = "origin_default" # "origin_default" | "fresh_canonical"
@@ -302,6 +303,7 @@ delete_branch = false
 [[rule]]
 root_glob = "~/dev/projects/**"   # required for rules; leading ~/ supported
 worktree_location = "nested"      # optional override for matching repositories
+repo_git_excludes = [".wip/"]     # optional; replaces the top-level list
 command = "bun install"           # optional bash snippet
 pre_remote_check = "test -f .env" # optional bash snippet
 
@@ -321,6 +323,7 @@ name = "example"                  # optional; defaults to basename(root)
 command = "bun install"           # required for copy unless inherited from a rule
 pre_remote_check = "test -f .env" # optional
 worktree_location = "sibling"     # optional exact-root override
+repo_git_excludes = []            # optional; [] removes inherited excludes
 copy_mode_default = "copy"        # optional: "copy" | "symlink"; default "copy"
 copy = [                           # optional
   ".env",
@@ -342,6 +345,7 @@ delete_branch = false
 Notes:
 
 - `worktree_location` may be set globally, on a rule, on an exact project, or locally. It controls where new worktrees are created; registered worktrees keep their actual Git-reported paths. `nested` adds `/.worktrees/` and the previous `/.wktree/` path to the repository's shared exclude file so the canonical checkout remains clean.
+- `repo_git_excludes` may be set globally, on a rule, on an exact project, or locally. Every command that resolves repository config (`add`, `path`, `copy`, `remove`, `finish`, `config explain`) syncs the effective patterns into the repository's shared `.git/info/exclude`, between `# wktree-excludes-start` and `# wktree-excludes-end`. The fence is rewritten in place, sorted and deduplicated; an existing hand-written fence with that name is adopted; an empty list removes it. The file is only rewritten when its content changes, and other lines and fences are left alone. Patterns must be single lines and must not start with `#` (write `\#` for a literal leading `#`).
 - `command` and `pre_remote_check` run under bash.
 - `command` receives `WK_ROOT` and `WK_CREATED`.
 - `origin_default` starts default-base work from `origin/<default>` without mutating the canonical root.

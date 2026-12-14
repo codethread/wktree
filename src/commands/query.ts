@@ -15,6 +15,7 @@ import {
 	toTreePayload,
 } from "../protocol.ts";
 import {
+	readRepositoryConfig,
 	readWorktreeTree,
 	resolveCanonicalRoot,
 	resolveWorktreeContainingPath,
@@ -63,7 +64,7 @@ export async function pathCommand(args: string[], deps: Deps): Promise<CommandRe
 	const request = parsePathRequest(args);
 	const worktrees = await listWorktrees(deps.git, request.cwd);
 	const canonical = requireCanonical(worktrees);
-	const config = deps.config.read(canonical.path);
+	const config = await readRepositoryConfig(deps, canonical.path);
 	const existing = worktrees.find((worktree) => worktree.branch === request.branch);
 	if (existing) {
 		return { exitCode: EXIT_CODES.SUCCESS, stdout: `${existing.path}\n` };
@@ -81,7 +82,7 @@ export async function copyCommand(args: string[], deps: Deps): Promise<CommandRe
 	const request = parseQueryRequest(args);
 	const worktrees = await listWorktrees(deps.git, request.cwd);
 	const canonical = requireCanonical(worktrees);
-	const config = deps.config.read(canonical.path);
+	const config = await readRepositoryConfig(deps, canonical.path);
 	const target = resolveCopyTarget({ canonical, cwd: request.cwd, deps, worktrees });
 	const { project } = deps.config.explain(config, canonical.path);
 	const copied = await deps.files.copy({
@@ -112,7 +113,7 @@ export async function configCommand(args: string[], deps: Deps): Promise<Command
 	const request = parseQueryRequest(rest);
 	const canonicalRoot = await resolveCanonicalRoot(deps.git, request.cwd);
 	const payload = toConfigExplainPayload(
-		deps.config.explain(deps.config.read(canonicalRoot), canonicalRoot),
+		deps.config.explain(await readRepositoryConfig(deps, canonicalRoot), canonicalRoot),
 	);
 	if (request.output.json) {
 		return finalizeStructuredResult(payload, request.output);

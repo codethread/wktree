@@ -120,6 +120,8 @@ test("config explain reports effective policy JSON #test-293", async () => {
 		// oxlint-disable-next-line unicorn/no-null -- Assert the explicit-null JSON protocol contract.
 		pre_remote_check: { source: null, value: null },
 		project: { name: "repo", root },
+		// oxlint-disable-next-line unicorn/no-null -- Assert the explicit-null JSON protocol contract.
+		repo_git_excludes: { source: null, value: [] },
 		root,
 		setup: {
 			copy: [],

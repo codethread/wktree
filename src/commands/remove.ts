@@ -12,13 +12,13 @@ import {
 	requireOption,
 	toRemovePayload,
 } from "../protocol.ts";
+import { readRepositoryConfig, resolveRemoveTarget } from "../application/repository.ts";
 import type { Deps } from "../services.ts";
 import type { TreesConfig } from "../domain/config.ts";
 import type { Worktree } from "../domain/worktree.ts";
 import { listWorktrees } from "../git/worktrees.ts";
 import { planLeaveWorktree } from "../application/interactive.ts";
 import { removeLocalCommand } from "./remove-local.ts";
-import { resolveRemoveTarget } from "../application/repository.ts";
 import { runPreRemoteCheck } from "../application/hooks.ts";
 
 interface RemoveRequest {
@@ -139,7 +139,7 @@ async function resolveRemoveContext(request: RemoveRequest, deps: Deps): Promise
 	if (!canonical) {
 		throw new WktreeError("couldn't determine canonical worktree");
 	}
-	const config = deps.config.read(canonical.path);
+	const config = await readRepositoryConfig(deps, canonical.path);
 	return {
 		canonical,
 		config,

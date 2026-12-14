@@ -158,6 +158,10 @@ export function toConfigExplainPayload(explanation: PolicyExplanation) {
 			value: explanation.preRemoteCheck.value,
 		},
 		project: toProjectPayload(explanation.globalProject),
+		repo_git_excludes: {
+			source: explanation.repoGitExcludes.source,
+			value: explanation.repoGitExcludes.value,
+		},
 		root: explanation.canonicalRoot,
 		setup: {
 			copy: explanation.project?.copy ?? [],
@@ -186,6 +190,8 @@ export function formatConfigSummary(payload: ReturnType<typeof toConfigExplainPa
 		`command.source: ${formatCommandSource(payload.command.source)}\n` +
 		`pre_remote_check.source: ${formatCommandSource(payload.pre_remote_check.source)}\n` +
 		`worktree_location: ${payload.worktree_location}\n` +
+		`repo_git_excludes: ${JSON.stringify(payload.repo_git_excludes.value)}\n` +
+		`repo_git_excludes.source: ${formatCommandSource(payload.repo_git_excludes.source)}\n` +
 		`add.policy: ${payload.add.policy}\n` +
 		`finish.enabled: ${payload.finish.enabled}\n` +
 		`finish.strategy: ${payload.finish.strategy}\n` +
@@ -220,6 +226,7 @@ function toLocalConfigPayload(local: RepositoryConfig | undefined) {
 			// oxlint-disable-next-line unicorn/no-null -- Retained config JSON field; pool configuration was removed.
 			pool_size: null,
 			pre_remote_check: options.preRemoteCheck,
+			repo_git_excludes: options.repoGitExcludes,
 			worktree_location: options.worktreeLocation,
 		},
 	};

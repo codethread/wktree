@@ -23,7 +23,11 @@ import {
 	requireOption,
 	toAddPayload,
 } from "../protocol.ts";
-import { resolveCanonicalRoot, resolveWorktreeContainingPath } from "../application/repository.ts";
+import {
+	readRepositoryConfig,
+	resolveCanonicalRoot,
+	resolveWorktreeContainingPath,
+} from "../application/repository.ts";
 import { runBootstrap, runPreRemoteCheck } from "../application/hooks.ts";
 import type { Deps } from "../services.ts";
 import type { Worktree } from "../domain/worktree.ts";
@@ -139,7 +143,7 @@ async function inspectAddTarget(context: AddContext): Promise<string | null> {
 
 async function prepareAdd(request: AddRequest, deps: Deps): Promise<AddContext> {
 	const root = await resolveCanonicalRoot(deps.git, request.cwd);
-	const config = deps.config.read(root);
+	const config = await readRepositoryConfig(deps, root);
 	const explanation = deps.config.explain(config, root);
 	const context = { base: request.base, config, deps, explanation, request, root };
 	context.base = await inspectAddTarget(context);

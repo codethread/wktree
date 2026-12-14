@@ -59,6 +59,9 @@ Notes:
   file order, then exact project overrides, then .wktree.toml at the canonical
   root. Omitted local fields inherit global values. Use --json for the matched
   rules, global project, local file, command source, policies, and effective setup.
+  Like every command that resolves repository config, explain syncs the
+  effective repo_git_excludes into the wktree-excludes fence of .git/info/exclude,
+  writing only when the fence changes.
 `,
 	finish: `
 Use when:

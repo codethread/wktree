@@ -141,6 +141,18 @@
 						"type": "string",
 						"pattern": "\\S"
 					},
+					"repo_git_excludes": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"allOf": [
+								{ "type": "string", "pattern": "\\S" },
+								{ "type": "string", "pattern": "^[^\\r\\n]*$" },
+								{ "type": "string", "pattern": "^[^#]" }
+							]
+						},
+						"description": "Gitignore patterns synced into the repository's .git/info/exclude; a more specific layer replaces the inherited list."
+					},
 					"worktree_location": {
 						"description": "Override the inherited placement for new worktrees.",
 						"type": "string",
@@ -226,6 +238,18 @@
 						"type": "string",
 						"pattern": "\\S"
 					},
+					"repo_git_excludes": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"allOf": [
+								{ "type": "string", "pattern": "\\S" },
+								{ "type": "string", "pattern": "^[^\\r\\n]*$" },
+								{ "type": "string", "pattern": "^[^#]" }
+							]
+						},
+						"description": "Gitignore patterns synced into the repository's .git/info/exclude; a more specific layer replaces the inherited list."
+					},
 					"worktree_location": {
 						"description": "Override the inherited placement for new worktrees.",
 						"type": "string",
@@ -276,6 +300,18 @@
 				"required": ["root_glob"],
 				"additionalProperties": false
 			}
+		},
+		"repo_git_excludes": {
+			"type": "array",
+			"items": {
+				"type": "string",
+				"allOf": [
+					{ "type": "string", "pattern": "\\S" },
+					{ "type": "string", "pattern": "^[^\\r\\n]*$" },
+					{ "type": "string", "pattern": "^[^#]" }
+				]
+			},
+			"description": "Gitignore patterns synced into the repository's .git/info/exclude; a more specific layer replaces the inherited list."
 		},
 		"worktree_location": {
 			"default": "sibling",

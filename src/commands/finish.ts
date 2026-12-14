@@ -17,13 +17,13 @@ import {
 	prepareSourceIntegration,
 } from "./finish-integration.ts";
 import { finalizeReadyResult, parseOptions, parseOutputMode, requireOption } from "../protocol.ts";
+import { readRepositoryConfig, resolveWorktreeContainingPath } from "../application/repository.ts";
 import type { Deps } from "../services.ts";
 import type { IntegrationPlan } from "./finish-integration.ts";
 import type { Worktree } from "../domain/worktree.ts";
 import { detectOriginDefaultBranch } from "../application/branches.ts";
 import { listWorktrees } from "../git/worktrees.ts";
 import { pushAndCleanup } from "./finish-cleanup.ts";
-import { resolveWorktreeContainingPath } from "../application/repository.ts";
 import { runPreRemoteCheck } from "../application/hooks.ts";
 
 type FinishPolicyPlan = PolicyExplanation["finishPolicy"];
@@ -153,7 +153,7 @@ async function resolveFinishSource(
 	if (!canonical) {
 		throw new WktreeError("couldn't determine canonical worktree");
 	}
-	const config = deps.config.read(canonical.path);
+	const config = await readRepositoryConfig(deps, canonical.path);
 	const { source, sourceBranch } = resolveSourceWorktree({
 		canonical,
 		cwd: request.cwd,

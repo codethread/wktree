@@ -59,6 +59,7 @@ function unusedDependencies(unexpected: () => never): Deps {
 			normalizePath: unexpected,
 			exists: unexpected,
 			prepareParent: unexpected,
+			syncRepoExcludes: unexpected,
 			copy: unexpected,
 			writePostCreateScript: unexpected,
 		},

@@ -15,6 +15,7 @@ import {
 	mkdir,
 	readFile,
 	realpath,
+	rename,
 	rm,
 	symlink,
 	writeFile,
@@ -59,8 +60,18 @@ export function createLiveWorkspaceFiles(): WorkspaceFiles {
 		exists,
 		normalizePath,
 		prepareParent,
+		syncRepoExcludes,
 		writePostCreateScript: writePostCreateScriptFile,
 	};
+
+	async function syncRepoExcludes(
+		options: Parameters<WorkspaceFiles["syncRepoExcludes"]>[number],
+	): Promise<void> {
+		await writeExcludeFence(options.git, options.root, {
+			name: "wktree-excludes",
+			paths: options.paths,
+		});
+	}
 
 	function normalizePath(path: string): string {
 		// oxlint-disable-next-line node/no-sync -- Canonical path matching is a synchronous injected service contract.
@@ -217,31 +228,44 @@ async function materializeCopy(plan: CopyPlan): Promise<void> {
 	await cp(plan.source, plan.destination, { recursive: plan.type === "directory" });
 }
 
-function removeExcludeFence(current: string, name: string): string {
-	const escapedName = name.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
-	const pattern = new RegExp(
-		`(?:^|\\n)# ${escapedName}-start\\n[\\s\\S]*?\\n# ${escapedName}-end\\n?`,
-		"gu",
-	);
-	return current.replaceAll(pattern, (match) => {
-		if (match.startsWith("\n")) {
-			return "\n";
+/**
+ * Replace the named fence where it stands, dropping any duplicates, or append it when absent.
+ * An empty path list removes every copy of the fence. Lines outside the fence are untouched.
+ */
+function updateExcludeFence(current: string, name: string, paths: string[]): string {
+	const block = excludeFenceBlock(name, paths);
+	let replaced = false;
+	const updated = current.replaceAll(excludeFencePattern(name), (_match, lead: string) => {
+		if (replaced) {
+			return lead;
 		}
-		return "";
+		replaced = true;
+		return `${lead}${block}`;
 	});
+	if (replaced || block === "") {
+		return updated;
+	}
+	if (current === "" || current.endsWith("\n")) {
+		return `${current}${block}`;
+	}
+	return `${current}\n${block}`;
 }
 
-function updateExcludeFence(current: string, name: string, paths: string[]): string {
-	const withoutFence = removeExcludeFence(current, name);
+function excludeFenceBlock(name: string, paths: string[]): string {
 	const uniquePaths = [...new Set(paths)].toSorted();
 	if (uniquePaths.length === EMPTY_PATH_COUNT) {
-		return withoutFence;
+		return "";
 	}
-	let separator = "";
-	if (withoutFence !== "" && !withoutFence.endsWith("\n")) {
-		separator = "\n";
-	}
-	return `${withoutFence}${separator}# ${name}-start\n${uniquePaths.join("\n")}\n# ${name}-end\n`;
+	return `# ${name}-start\n${uniquePaths.join("\n")}\n# ${name}-end\n`;
+}
+
+/** Whole-line start and end markers; the leading newline is captured so removal keeps it. */
+function excludeFencePattern(name: string): RegExp {
+	const escapedName = name.replaceAll(/[.*+?^${}()|[\]\\]/gu, String.raw`\$&`);
+	return new RegExp(
+		`(^|\\n)# ${escapedName}-start\\n(?:.*\\n)*?# ${escapedName}-end(?:\\n|$)`,
+		"gu",
+	);
 }
 
 async function readExclude(path: string): Promise<string> {
@@ -266,9 +290,25 @@ async function writeExcludeFence(
 	fence: { name: string; paths: string[] },
 ): Promise<void> {
 	const path = await resolveExclude(git, root);
-	await mkdir(dirname(path), { recursive: true });
 	const current = await readExclude(path);
-	await writeFile(path, updateExcludeFence(current, fence.name, fence.paths));
+	const updated = updateExcludeFence(current, fence.name, fence.paths);
+	if (updated === current) {
+		return;
+	}
+	await replaceFile(path, updated);
+}
+
+/** Rename into place so concurrent readers never observe a truncated file. */
+async function replaceFile(path: string, content: string): Promise<void> {
+	await mkdir(dirname(path), { recursive: true });
+	const temporary = `${path}.wktree-${process.pid}.tmp`;
+	try {
+		await writeFile(temporary, content);
+		await rename(temporary, path);
+	} catch (error) {
+		await rm(temporary, { force: true });
+		throw error;
+	}
 }
 
 async function runCopySetup(options: CopySetup): Promise<CopiedFile[]> {

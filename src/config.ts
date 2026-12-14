@@ -42,6 +42,8 @@ interface ProjectSetup {
 	preRemoteCheck?: string;
 	/** Worktree placement override, when configured. */
 	worktreeLocation?: WorktreeLocation;
+	/** Local Git exclude patterns replacing inherited ones, when configured. */
+	repoGitExcludes?: string[];
 }
 
 export function parseConfig(toml: string, context: ConfigPathContext): TreesConfig {
@@ -165,6 +167,9 @@ function projectSetup(raw: RawRepositoryConfig): ProjectSetup {
 	if (raw.worktree_location !== undefined) {
 		setup.worktreeLocation = raw.worktree_location;
 	}
+	if (raw.repo_git_excludes !== undefined) {
+		setup.repoGitExcludes = raw.repo_git_excludes;
+	}
 	return setup;
 }
 
@@ -237,12 +242,16 @@ function buildRule(rule: RuleRaw, context: ConfigPathContext): TreesConfig["rule
 }
 
 function projectConfig(raw: RawConfig, context: ConfigPathContext): TreesConfig {
-	return {
+	const config: TreesConfig = {
 		defaults: projectPolicies(raw.defaults),
 		projects: raw.project.map((project) => buildProject(project, context)),
 		rules: raw.rule.map((rule) => buildRule(rule, context)),
 		worktreeLocation: raw.worktree_location,
 	};
+	if (raw.repo_git_excludes !== undefined) {
+		config.repoGitExcludes = raw.repo_git_excludes;
+	}
+	return config;
 }
 
 export {

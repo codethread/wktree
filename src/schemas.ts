@@ -13,6 +13,17 @@ const NonEmptyStringSchema = z.string().regex(/\S/u, "must be a non-empty string
 // oxlint-disable-next-line no-control-regex
 const PathSchema = NonEmptyStringSchema.regex(/^[^\u0000]*$/u, "path must not contain a null byte");
 const WorktreeLocationSchema = z.enum(["sibling", "nested"]);
+const RepoGitExcludesSchema = z
+	.array(
+		NonEmptyStringSchema.regex(/^[^\r\n]*$/u, "exclude pattern must be a single line").regex(
+			/^[^#]/u,
+			String.raw`exclude pattern must not start with #; write \# for a literal leading #`,
+		),
+	)
+	.describe(
+		"Gitignore patterns synced into the repository's .git/info/exclude; a more specific " +
+			"layer replaces the inherited list.",
+	);
 const AddPolicySchema = z.strictObject({
 	policy: z
 		.enum(["origin_default", "fresh_canonical"])
@@ -74,6 +85,7 @@ const SetupShape = {
 	pre_remote_check: NonEmptyStringSchema.optional().describe(
 		"Bash command run before remote operations.",
 	),
+	repo_git_excludes: RepoGitExcludesSchema.optional(),
 	worktree_location: WorktreeLocationSchema.optional().describe(
 		"Override the inherited placement for new worktrees.",
 	),
@@ -129,6 +141,7 @@ const ConfigSchema = z.strictObject({
 		.array(RuleSchema)
 		.default([])
 		.describe("Matching rules apply in file order; later values win."),
+	repo_git_excludes: RepoGitExcludesSchema.optional(),
 	worktree_location: WorktreeLocationSchema.default("sibling").describe(
 		"Global placement for new worktrees.",
 	),
