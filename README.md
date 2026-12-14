@@ -32,7 +32,7 @@ mise trust
 mise run
 ```
 
-`mise run` (also available as `mise run bootstrap`) installs the root workspace from its frozen lockfile, generates `CHANGELOG.md` from `changelog.json`, and compiles Wktree. Re-running it is safe. The equivalent direct commands are `bun install --frozen-lockfile`, `bun run changelog:generate`, and `bun run build`.
+`mise run` (also available as `mise run bootstrap`) installs dependencies from the frozen lockfile, generates `CHANGELOG.md` from `changelog.json`, and compiles Wktree. Re-running it is safe. The equivalent direct commands are `bun install --frozen-lockfile`, `bun run changelog:generate`, and `bun run build`.
 
 The shared `@codethread/cli-changelog` dependency is pinned to upstream commit `c457e0a28686ce6349ce0956b1375635d53148d8`, which provides the Markdown renderer. Source, CI and Homebrew builds use the same committed root lockfile.
 
@@ -55,10 +55,6 @@ source ~/.wktree-completion.zsh
 ```
 
 Restart zsh to enable completion for commands, nested subcommands, and flags. The script queries the installed `wktree` at tab time, so suggestions follow the current CLI. Branch names and filesystem paths are not suggested.
-
-## Botlake Mail
-
-The repository lake enables direct Mail, registered identity links, and automatic live-agent delivery with five-minute post-stop resumption. Agents use `bl mail` and should inspect delivery status.
 
 ## How it works
 
