@@ -11,25 +11,7 @@ brew tap codethread/wktree https://github.com/codethread/wktree
 brew install codethread/wktree/wktree
 ```
 
-For an existing installation, use `brew upgrade codethread/wktree/wktree`. Homebrew installs the compiled executable; Bun is required only while building it.
-
-## Build and install
-
-Requirements: Git; [mise](https://mise.jdx.dev) and its pinned Bun runtime for building. The optional `wk` picker requires fzf and zsh or Nushell.
-
-After cloning, review `mise.toml`, trust it once, and run the default repository bootstrap. Then install the executable:
-
-```nu
-mise trust
-mise run
-bun run install:bin
-```
-
-`mise run` (also available as `mise run bootstrap`) installs the root workspace from its frozen lockfile, generates `CHANGELOG.md` from `changelog.json`, and compiles Wktree. Re-running it is safe. The equivalent direct commands are `bun install --frozen-lockfile`, `bun run changelog:generate`, and `bun run build`.
-
-The shared `@codethread/cli-changelog` dependency is pinned to upstream commit `c457e0a28686ce6349ce0956b1375635d53148d8`, which provides the Markdown renderer. Source, CI and Homebrew builds use the same committed root lockfile.
-
-The build writes `dist/wktree` and bundles the shared changelog library. Installation copies that standalone executable to `~/.local/bin`; put that directory on `PATH`. Building alone does not change installed commands.
+For an existing installation, use `brew upgrade codethread/wktree/wktree`. Homebrew installs the compiled executable; Bun is required only while building it. The optional `wk` picker requires fzf and zsh or Nushell.
 
 After installing, use the built-in help for the full command reference:
 
@@ -38,6 +20,23 @@ wktree --help
 wktree add --help
 wktree config explain --help
 ```
+
+## Build for development
+
+Requirements: Git; [mise](https://mise.jdx.dev) and its pinned Bun runtime.
+
+After cloning, review `mise.toml`, trust it once, and run the default repository bootstrap:
+
+```nu
+mise trust
+mise run
+```
+
+`mise run` (also available as `mise run bootstrap`) installs the root workspace from its frozen lockfile, generates `CHANGELOG.md` from `changelog.json`, and compiles Wktree. Re-running it is safe. The equivalent direct commands are `bun install --frozen-lockfile`, `bun run changelog:generate`, and `bun run build`.
+
+The shared `@codethread/cli-changelog` dependency is pinned to upstream commit `c457e0a28686ce6349ce0956b1375635d53148d8`, which provides the Markdown renderer. Source, CI and Homebrew builds use the same committed root lockfile.
+
+The build writes `dist/wktree` and bundles the shared changelog library. Run a development build as `./dist/wktree`; it does not change the installed `wktree`, which comes from [Homebrew](#install-with-homebrew).
 
 ## Zsh completions
 

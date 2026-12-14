@@ -22,7 +22,6 @@
 		"build": "bun build ./bin/wktree.ts --compile --target=${WKTREE_BUILD_TARGET:-bun} --outfile ./dist/wktree",
 		"test:unit": "bun test --parallel --parallel-delay=0 --timeout=5000 --only-failures ./tests/unit",
 		"test:integration": "bun test --parallel --parallel-delay=0 --timeout=5000 --only-failures ./tests/integration",
-		"install:bin": "mkdir -p ~/.local/bin && cp ./dist/wktree ~/.local/bin/wktree && chmod +x ~/.local/bin/wktree",
 		"fmt": "oxfmt && bun run --filter wktree-lake fmt",
 		"fmt:check": "oxfmt --check && bun run --filter wktree-lake fmt:check",
 		"lint": "oxlint --deny-warnings && bun run --filter wktree-lake lint",
