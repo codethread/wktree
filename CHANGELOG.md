@@ -2,6 +2,16 @@
 
 All notable changes to wktree are documented in this file.
 
+## 0.12.0
+
+### Changes
+
+- Sync repo\_git\_excludes into the repository's local Git exclude (de33830)
+
+  Add a repo_git_excludes list of gitignore patterns, accepted at top level, in rules, in exact projects and in repository-local .wktree.toml; the most specific layer that sets it replaces the inherited list. Every command that resolves repository config (add, path, copy, remove, finish and config explain) converges the shared .git/info/exclude on a fence between # wktree-excludes-start and # wktree-excludes-end. The fence is sorted, deduplicated and rewritten in place; an existing hand-written fence of that name is adopted without duplication, an empty list removes it, and the file is replaced atomically only when its content changes. Other lines and the wktree and wktree-location fences are preserved, and now also stay in place when rewritten. config explain reports repo_git_excludes with its source in text and JSON.
+
+  - **Adoption (optional):** Set repo\_git\_excludes in wktree.toml \(for example repo\_git\_excludes = \[".wip/"\]\) to keep tool scratch out of repo-local ignore checks; hand-written \# wktree-excludes-start / \# wktree-excludes-end fences are adopted as-is.
+
 ## 0.11.0
 
 ### Changes
