@@ -1,8 +1,8 @@
 class Wktree < Formula
   desc "Deterministic git worktree manager"
   homepage "https://github.com/codethread/wktree"
-  url "https://github.com/codethread/wktree/archive/refs/tags/v0.11.0.tar.gz"
-  sha256 "3024a4a2cfaa5d0e8d1674777fdf8a488b1d989e7ed5123a309adeb963cbe400"
+  url "https://github.com/codethread/wktree/archive/refs/tags/v0.12.0.tar.gz"
+  sha256 "6bfbd226da4ed0c9cc0fb9f9754874a780280f5b7b5943e6da83f81001ebe346"
 
   depends_on "bun" => :build
   depends_on "git"
