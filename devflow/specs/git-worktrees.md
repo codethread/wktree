@@ -492,9 +492,9 @@ command = "bun install"
 worktree_location = "nested"
 copy_mode_default = "copy"
 copy = [
-  ".env",
-  { from = "~/shared/tooling", to = [".tooling", ".editor/tooling"] },
-  { from = ".env.shared", to = ".env.shared", mode = "symlink" },
+	".env",
+	{ from = "~/shared/tooling", to = [".tooling", ".editor/tooling"] },
+	{ from = ".env.shared", to = ".env.shared", mode = "symlink" },
 ]
 
 [[project]]

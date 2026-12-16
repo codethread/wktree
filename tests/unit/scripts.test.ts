@@ -23,7 +23,7 @@ test("generates the bootstrap script", () => {
 
 test.each([
 	{ quoted: "'/tmp/root with spaces'", root: "/tmp/root with spaces" },
-	{ quoted: "'/tmp/it'\\''s a repo'", root: "/tmp/it's a repo" },
+	{ quoted: String.raw`'/tmp/it'\''s a repo'`, root: "/tmp/it's a repo" },
 ])("shell-quotes $root", ({ root, quoted }) => {
 	expect(
 		generatePostCreateScript({

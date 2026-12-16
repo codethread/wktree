@@ -85,20 +85,24 @@ async function cleanupFinishedWorktree(options: {
 	}
 }
 
+function buildAfterOutput(options: CleanupOptions): (() => Promise<void>) | undefined {
+	if (options.request.interactive) {
+		return planLeaveWorktree(options.deps, {
+			cwd: options.request.cwd,
+			root: options.root,
+			worktreePath: options.source.path,
+		});
+	}
+	return undefined;
+}
+
 async function cleanupSourceWorktree(
 	options: CleanupOptions,
 ): Promise<(() => Promise<void>) | undefined> {
 	if (!options.plan.removeWorktree) {
 		return undefined;
 	}
-	let afterOutput: (() => Promise<void>) | undefined = undefined;
-	if (options.request.interactive) {
-		afterOutput = planLeaveWorktree(options.deps, {
-			cwd: options.request.cwd,
-			root: options.root,
-			worktreePath: options.source.path,
-		});
-	}
+	const afterOutput = buildAfterOutput(options);
 	await cleanupFinishedWorktree({
 		deleteBranch: options.plan.deleteBranch,
 		git: options.deps.git,

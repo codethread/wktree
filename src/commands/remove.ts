@@ -14,6 +14,7 @@ import {
 } from "../protocol.ts";
 import { readRepositoryConfig, resolveRemoveTarget } from "../application/repository.ts";
 import type { Deps } from "../services.ts";
+import type { FailureContext } from "../errors.ts";
 import type { TreesConfig } from "../domain/config.ts";
 import type { Worktree } from "../domain/worktree.ts";
 import { listWorktrees } from "../git/worktrees.ts";
@@ -69,7 +70,7 @@ export function removeCommand(args: string[], deps: Deps): Promise<CommandResult
 
 async function removeStandardCommand(args: string[], deps: Deps): Promise<CommandResult> {
 	const request = parseRemoveRequest(args);
-	let targetPath: string | undefined = undefined;
+	const failureContext: FailureContext = { branch: request.branch ?? undefined };
 	try {
 		const context = await resolveRemoveContext(request, deps);
 		await runRemovalPreflight(request, deps, context);
@@ -80,13 +81,10 @@ async function removeStandardCommand(args: string[], deps: Deps): Promise<Comman
 			selector: { branch: request.branch, self: request.self },
 			worktrees: context.worktrees,
 		});
-		targetPath = target.path;
+		failureContext.worktree_path = target.path;
 		return await removeTarget({ context, deps, request, target });
 	} catch (error) {
-		throw withFailureContext(error, {
-			branch: request.branch ?? undefined,
-			worktree_path: targetPath,
-		});
+		throw withFailureContext(error, failureContext);
 	}
 }
 // --- Private functions ---

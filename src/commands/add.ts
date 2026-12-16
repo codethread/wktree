@@ -253,14 +253,19 @@ async function createCheckout(checkout: Checkout): Promise<void> {
 	}
 }
 
-function finalizeAdd(context: AddContext, payload: ReadyAddPayload): CommandResult {
-	let afterOutput: (() => Promise<void>) | undefined = undefined;
+function buildAfterOutput(
+	context: AddContext,
+	payload: ReadyAddPayload,
+): (() => Promise<void>) | undefined {
 	if (context.request.interactive) {
-		afterOutput = () =>
-			focusWorktree(context.deps, { path: payload.worktree_path, title: payload.title });
+		return () => focusWorktree(context.deps, { path: payload.worktree_path, title: payload.title });
 	}
+	return undefined;
+}
+
+function finalizeAdd(context: AddContext, payload: ReadyAddPayload): CommandResult {
 	return finalizeReadyResult({
-		afterOutput,
+		afterOutput: buildAfterOutput(context, payload),
 		output: context.request.output,
 		payload,
 		summary: `wktree: added ${payload.branch} at ${payload.worktree_path}`,

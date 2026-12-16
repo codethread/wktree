@@ -290,16 +290,16 @@ policy = "origin_default" # "origin_default" | "fresh_canonical"
 
 [defaults.finish]
 enabled = true
-strategy = "ff_only"      # "ff_only" | "rebase_ff" | "squash" | "merge_commit"
+strategy = "ff_only" # "ff_only" | "rebase_ff" | "squash" | "merge_commit"
 push = false
 remove_worktree = false
 delete_branch = false
 
 [[rule]]
-root_glob = "~/dev/projects/**"   # required for rules; leading ~/ supported
-worktree_location = "nested"      # optional override for matching repositories
-repo_git_excludes = [".wip/"]     # optional; replaces the top-level list
-command = "bun install"           # optional bash snippet
+root_glob = "~/dev/projects/**" # required for rules; leading ~/ supported
+worktree_location = "nested" # optional override for matching repositories
+repo_git_excludes = [".wip/"] # optional; replaces the top-level list
+command = "bun install" # optional bash snippet
 pre_remote_check = "test -f .env" # optional bash snippet
 
 [rule.add]
@@ -313,17 +313,17 @@ remove_worktree = true
 delete_branch = true
 
 [[project]]
-root = "~/dev/projects/example"   # required for projects
-name = "example"                  # optional; defaults to basename(root)
-command = "bun install"           # required for copy unless inherited from a rule
+root = "~/dev/projects/example" # required for projects
+name = "example" # optional; defaults to basename(root)
+command = "bun install" # required for copy unless inherited from a rule
 pre_remote_check = "test -f .env" # optional
-worktree_location = "sibling"     # optional exact-root override
-repo_git_excludes = []            # optional; [] removes inherited excludes
-copy_mode_default = "copy"        # optional: "copy" | "symlink"; default "copy"
-copy = [                           # optional
-  ".env",
-  { from = "~/shared/tooling", to = ".tooling", mode = "symlink" },
-  { from = ".claude", to = [".claude", ".pi/claude"], mode = "copy" },
+worktree_location = "sibling" # optional exact-root override
+repo_git_excludes = [] # optional; [] removes inherited excludes
+copy_mode_default = "copy" # optional: "copy" | "symlink"; default "copy"
+copy = [ # optional
+	".env",
+	{ from = "~/shared/tooling", to = ".tooling", mode = "symlink" },
+	{ from = ".claude", to = [".claude", ".pi/claude"], mode = "copy" },
 ]
 
 [project.add]
